@@ -1,440 +1,490 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Webduino Bit 實體按鈕測試專用版</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Webduino Bit 官方函式庫 -->
-  <script src="https://blocklypro.webduino.io/components/jquery/dist/jquery.min.js" defer></script>
-  <script src="https://blocklypro.webduino.io/dist/lib/webduino-all-0.4.20.min.js" defer></script>
-  <script src="https://blocklypro.webduino.io/dist/webduino-blockly.min.js" defer></script>
-  <script src="https://blocklypro.webduino.io/dist/lib/firebase.min.js" defer></script>
-  <script src="https://blocklypro.webduino.io/dist/lib/runtime.min.js" defer></script>
-  <script src="https://bit.webduino.io/blockly/components/webduino-bit-module-button/BitButton.js" defer></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
-  <style>
-    body { font-family: 'Noto Sans TC', 'Inter', sans-serif; }
-    @keyframes popGlow {
-      0% { transform: scale(1); }
-      40% { transform: scale(1.08); }
-      100% { transform: scale(1); }
-    }
-    .key-active {
-      animation: popGlow 0.25s ease-out;
-      box-shadow: 0 0 24px rgba(56, 189, 248, 0.75);
-    }
-  </style>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <title>Webduino Bit 實體按鈕測試專用版</title>
+ <script src="https://cdn.tailwindcss.com"></script>
+ <!-- Webduino Bit 官方函式庫 -->
+ <script src="https://blocklypro.webduino.io/components/jquery/dist/jquery.min.js" defer></script>
+ <script src="https://blocklypro.webduino.io/dist/lib/webduino-all-0.4.20.min.js" defer></script>
+ <script src="https://blocklypro.webduino.io/dist/webduino-blockly.min.js" defer></script>
+ <script src="https://blocklypro.webduino.io/dist/lib/firebase.min.js" defer></script>
+ <script src="https://blocklypro.webduino.io/dist/lib/runtime.min.js" defer></script>
+ <script src="https://bit.webduino.io/blockly/components/webduino-bit-module-button/BitButton.js" defer></script>
+ <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+ <style>
+   body { font-family: 'Noto Sans TC', 'Inter', sans-serif; }
+   @keyframes popGlow {
+     0% { transform: scale(1); }
+     40% { transform: scale(1.08); }
+     100% { transform: scale(1); }
+   }
+   .key-active {
+     animation: popGlow 0.25s ease-out;
+     box-shadow: 0 0 24px rgba(56, 189, 248, 0.75);
+   }
+ </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen p-4 sm:p-8">
-  <div class="max-w-2xl mx-auto space-y-5">
+ <div class="max-w-2xl mx-auto space-y-5">
 
-    <!-- 標題 -->
-    <header class="text-center space-y-1">
-      <div class="inline-block bg-sky-500/20 text-sky-300 border border-sky-500/40 text-xs font-extrabold px-3 py-1 rounded-full">
-        WEBDUINO BIT // HARDWARE BUTTON TESTER
-      </div>
-      <h1 class="text-2xl sm:text-3xl font-black text-white">Webduino Bit 實體按鈕連線測試版</h1>
-      <p class="text-xs sm:text-sm text-slate-400">按實體 A 鍵 (+1)、按實體 B 鍵 (確認)、同時按 A + B (歸零)</p>
-    </header>
 
-    <!-- 1. Device ID 連線區 -->
-    <section class="bg-slate-900 border-2 border-sky-500/60 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <label for="deviceIdInput" class="text-sm sm:text-base font-extrabold text-sky-300">
-          1️⃣ 請填入 Webduino Bit 的 Device ID：
-        </label>
-        <span id="connStatusBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-slate-800 text-slate-300">
-          🔴 尚未連線
-        </span>
-      </div>
+   <!-- 標題 -->
+   <header class="text-center space-y-1">
+     <div class="inline-block bg-sky-500/20 text-sky-300 border border-sky-500/40 text-xs font-extrabold px-3 py-1 rounded-full">
+       WEBDUINO BIT // HARDWARE BUTTON TESTER
+     </div>
+     <h1 class="text-2xl sm:text-3xl font-black text-white">Webduino Bit 實體按鈕連線測試版</h1>
+     <p class="text-xs sm:text-sm text-slate-400">按實體 A 鍵 (+1)、按實體 B 鍵 (確認)、同時按 A + B (歸零)</p>
+   </header>
 
-      <div class="flex gap-2">
-        <input
-          type="text"
-          id="deviceIdInput"
-          placeholder="例如：bit47e4bb"
-          class="flex-1 bg-slate-950 border border-slate-700 focus:border-sky-400 rounded-xl px-4 py-2.5 text-base font-mono text-white focus:outline-none"
-        />
-        <button
-          type="button"
-          onclick="connectBoard()"
-          class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-sm sm:text-base shadow transition active:scale-95 shrink-0"
-        >
-          立即連線
-        </button>
-      </div>
 
-      <div id="signalBanner" class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold text-amber-300">
-        ⏳ 請輸入板子 Device ID 並點擊「立即連線」，連上後即可按實體按鈕測試。
-      </div>
-    </section>
+   <!-- 1. Device ID 連線區 -->
+   <section class="bg-slate-900 border-2 border-sky-500/60 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
+     <div class="flex flex-wrap items-center justify-between gap-2">
+       <label for="deviceIdInput" class="text-sm sm:text-base font-extrabold text-sky-300">
+         1️⃣ 請填入 Webduino Bit 的 Device ID：
+       </label>
+       <span id="connStatusBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-slate-800 text-slate-300">
+         🔴 尚未連線
+       </span>
+     </div>
 
-    <!-- 2. Webduino Bit 實體開發板互動視覺圖 + 數字區 -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl text-center space-y-5">
-      <div class="text-sm font-bold text-slate-400">2️⃣ 開發板即時按鍵圖示與計數器</div>
 
-      <!-- SVG 擬真 Web:Bit 開發板圖示 -->
-      <div class="flex justify-center">
-        <div class="bg-slate-950 border-2 border-slate-700 rounded-3xl p-4 shadow-2xl inline-block">
-          <svg viewBox="0 0 340 160" class="w-72 sm:w-80 h-auto select-none">
-            <!-- PCB 主板外框 -->
-            <rect x="6" y="6" width="328" height="148" rx="22" fill="#1e293b" stroke="#475569" stroke-width="3" />
-            <!-- 底部金手指接點 -->
-            <g fill="#facc15" opacity="0.85">
-              <rect x="35" y="138" width="14" height="16" rx="3" />
-              <rect x="65" y="138" width="14" height="16" rx="3" />
-              <rect x="95" y="138" width="14" height="16" rx="3" />
-              <rect x="130" y="138" width="10" height="16" rx="2" />
-              <rect x="148" y="138" width="10" height="16" rx="2" />
-              <rect x="166" y="138" width="10" height="16" rx="2" />
-              <rect x="184" y="138" width="10" height="16" rx="2" />
-              <rect x="202" y="138" width="10" height="16" rx="2" />
-              <rect x="230" y="138" width="14" height="16" rx="3" />
-              <rect x="260" y="138" width="14" height="16" rx="3" />
-              <rect x="290" y="138" width="14" height="16" rx="3" />
-            </g>
+     <div class="flex gap-2">
+       <input
+         type="text"
+         id="deviceIdInput"
+         placeholder="例如：bit47e4bb"
+         class="flex-1 bg-slate-950 border border-slate-700 focus:border-sky-400 rounded-xl px-4 py-2.5 text-base font-mono text-white focus:outline-none"
+       />
+       <button
+         type="button"
+         onclick="connectBoard()"
+         class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-sm sm:text-base shadow transition active:scale-95 shrink-0"
+       >
+         立即連線
+       </button>
+     </div>
 
-            <!-- 左側實體 A 按鈕 -->
-            <g id="svgBtnA" class="cursor-pointer" onclick="handleButtonEvent('A', '點擊板子圖示')">
-              <rect x="24" y="42" width="54" height="54" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" />
-              <circle id="svgCircleA" cx="51" cy="69" r="16" fill="#0284c7" />
-              <text x="51" y="114" text-anchor="middle" fill="#7dd3fc" font-size="13" font-weight="900">按鈕 A (+1)</text>
-            </g>
 
-            <!-- 中央 5x5 LED 矩陣燈 -->
-            <rect x="108" y="24" width="124" height="96" rx="12" fill="#090d16" stroke="#334155" stroke-width="2" />
-            <g id="svgLedGrid">
-              <!-- 第一列 -->
-              <circle cx="130" cy="40" r="5" fill="#1e293b" />
-              <circle cx="150" cy="40" r="5" fill="#1e293b" />
-              <circle cx="170" cy="40" r="5" fill="#1e293b" />
-              <circle cx="190" cy="40" r="5" fill="#1e293b" />
-              <circle cx="210" cy="40" r="5" fill="#1e293b" />
-              <!-- 第二列 -->
-              <circle cx="130" cy="56" r="5" fill="#1e293b" />
-              <circle cx="150" cy="56" r="5" fill="#1e293b" />
-              <circle cx="170" cy="56" r="5" fill="#1e293b" />
-              <circle cx="190" cy="56" r="5" fill="#1e293b" />
-              <circle cx="210" cy="56" r="5" fill="#1e293b" />
-              <!-- 第三列 -->
-              <circle cx="130" cy="72" r="5" fill="#1e293b" />
-              <circle cx="150" cy="72" r="5" fill="#1e293b" />
-              <circle cx="170" cy="72" r="5" fill="#1e293b" />
-              <circle cx="190" cy="72" r="5" fill="#1e293b" />
-              <circle cx="210" cy="72" r="5" fill="#1e293b" />
-              <!-- 第四列 -->
-              <circle cx="130" cy="88" r="5" fill="#1e293b" />
-              <circle cx="150" cy="88" r="5" fill="#1e293b" />
-              <circle cx="170" cy="88" r="5" fill="#1e293b" />
-              <circle cx="190" cy="88" r="5" fill="#1e293b" />
-              <circle cx="210" cy="88" r="5" fill="#1e293b" />
-              <!-- 第五列 -->
-              <circle cx="130" cy="104" r="5" fill="#1e293b" />
-              <circle cx="150" cy="104" r="5" fill="#1e293b" />
-              <circle cx="170" cy="104" r="5" fill="#1e293b" />
-              <circle cx="190" cy="104" r="5" fill="#1e293b" />
-              <circle cx="210" cy="104" r="5" fill="#1e293b" />
-            </g>
+     <div id="signalBanner" class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold text-amber-300">
+       ⏳ 請輸入板子 Device ID 並點擊「立即連線」，連上後即可按實體按鈕測試。
+     </div>
+   </section>
 
-            <!-- 右側實體 B 按鈕 -->
-            <g id="svgBtnB" class="cursor-pointer" onclick="handleButtonEvent('B', '點擊板子圖示')">
-              <rect x="262" y="42" width="54" height="54" rx="12" fill="#0f172a" stroke="#fbbf24" stroke-width="2.5" />
-              <circle id="svgCircleB" cx="289" cy="69" r="16" fill="#d97706" />
-              <text x="289" y="114" text-anchor="middle" fill="#fcd34d" font-size="13" font-weight="900">按鈕 B (確認)</text>
-            </g>
-          </svg>
-        </div>
-      </div>
 
-      <!-- 目前數字與最後確認數字 -->
-      <div class="flex items-center justify-center gap-6">
-        <div class="bg-slate-950 border-2 border-amber-400 rounded-2xl w-32 h-36 flex flex-col items-center justify-center shadow-inner">
-          <span class="text-xs font-bold text-amber-300 mb-1">目前數字</span>
-          <span id="currentNumDisplay" class="text-6xl font-black font-mono text-white">0</span>
-        </div>
+   <!-- 2. Webduino Bit 實體開發板互動視覺圖 + 數字區 -->
+   <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl text-center space-y-5">
+     <div class="text-sm font-bold text-slate-400">2️⃣ 開發板即時按鍵圖示與計數器</div>
 
-        <div class="bg-slate-950 border-2 border-emerald-500/60 rounded-2xl w-32 h-36 flex flex-col items-center justify-center shadow-inner">
-          <span class="text-xs font-bold text-emerald-300 mb-1">最後確認數字</span>
-          <span id="confirmedNumDisplay" class="text-6xl font-black font-mono text-emerald-400">-</span>
-        </div>
-      </div>
 
-      <!-- 三種按鍵狀態卡片 -->
-      <div class="grid grid-cols-3 gap-3 pt-2">
-        <div id="cardKeyA" class="bg-slate-950 border-2 border-slate-800 rounded-xl p-3 transition-all">
-          <div class="text-base sm:text-lg font-black text-sky-400">A 鍵</div>
-          <div id="stateKeyA" class="text-xs font-bold text-slate-400 mt-1">未觸發（+1）</div>
-        </div>
+     <!-- SVG 擬真 Web:Bit 開發板圖示 -->
+     <div class="flex justify-center">
+       <div class="bg-slate-950 border-2 border-slate-700 rounded-3xl p-4 shadow-2xl inline-block">
+         <svg viewBox="0 0 340 160" class="w-72 sm:w-80 h-auto select-none">
+           <!-- PCB 主板外框 -->
+           <rect x="6" y="6" width="328" height="148" rx="22" fill="#1e293b" stroke="#475569" stroke-width="3" />
+           <!-- 底部金手指接點 -->
+           <g fill="#facc15" opacity="0.85">
+             <rect x="35" y="138" width="14" height="16" rx="3" />
+             <rect x="65" y="138" width="14" height="16" rx="3" />
+             <rect x="95" y="138" width="14" height="16" rx="3" />
+             <rect x="130" y="138" width="10" height="16" rx="2" />
+             <rect x="148" y="138" width="10" height="16" rx="2" />
+             <rect x="166" y="138" width="10" height="16" rx="2" />
+             <rect x="184" y="138" width="10" height="16" rx="2" />
+             <rect x="202" y="138" width="10" height="16" rx="2" />
+             <rect x="230" y="138" width="14" height="16" rx="3" />
+             <rect x="260" y="138" width="14" height="16" rx="3" />
+             <rect x="290" y="138" width="14" height="16" rx="3" />
+           </g>
 
-        <div id="cardKeyAB" class="bg-slate-950 border-2 border-slate-800 rounded-xl p-3 transition-all">
-          <div class="text-base sm:text-lg font-black text-purple-400">A + B 同時按</div>
-          <div id="stateKeyAB" class="text-xs font-bold text-slate-400 mt-1">未觸發（歸零）</div>
-        </div>
 
-        <div id="cardKeyB" class="bg-slate-950 border-2 border-slate-800 rounded-xl p-3 transition-all">
-          <div class="text-base sm:text-lg font-black text-amber-400">B 鍵</div>
-          <div id="stateKeyB" class="text-xs font-bold text-slate-400 mt-1">未觸發（確認）</div>
-        </div>
-      </div>
+           <!-- 左側實體 A 按鈕 -->
+           <g id="svgBtnA" class="cursor-pointer" onclick="handleButtonEvent('A', '點擊板子圖示')">
+             <rect x="24" y="42" width="54" height="54" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" />
+             <circle id="svgCircleA" cx="51" cy="69" r="16" fill="#0284c7" />
+             <text x="51" y="114" text-anchor="middle" fill="#7dd3fc" font-size="13" font-weight="900">按鈕 A (+1)</text>
+           </g>
 
-      <!-- 網頁測試按鈕 -->
-      <div class="pt-2 border-t border-slate-800 flex flex-wrap justify-center gap-2">
-        <button type="button" onclick="handleButtonEvent('A', '網頁模擬')" class="px-4 py-2 rounded-xl bg-sky-600/30 hover:bg-sky-600/50 border border-sky-500/50 text-sky-200 text-xs font-bold">
-          模擬按 A (+1)
-        </button>
-        <button type="button" onclick="handleButtonEvent('B', '網頁模擬')" class="px-4 py-2 rounded-xl bg-amber-600/30 hover:bg-amber-600/50 border border-amber-500/50 text-amber-200 text-xs font-bold">
-          模擬按 B (確認)
-        </button>
-        <button type="button" onclick="handleButtonEvent('AB', '網頁模擬')" class="px-4 py-2 rounded-xl bg-purple-600/30 hover:bg-purple-600/50 border border-purple-500/50 text-purple-200 text-xs font-bold">
-          模擬 A+B 同時按 (歸零)
-        </button>
-      </div>
-    </section>
 
-    <!-- 3. 已確認數字紀錄與訊號日誌 -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm font-extrabold text-slate-200">3️⃣ 已確認數字序列與硬體訊號紀錄</h2>
-        <button type="button" onclick="clearLogs()" class="text-xs text-slate-400 hover:text-white underline">清除紀錄</button>
-      </div>
+           <!-- 中央 5x5 LED 矩陣燈 -->
+           <rect x="108" y="24" width="124" height="96" rx="12" fill="#090d16" stroke="#334155" stroke-width="2" />
+           <g id="svgLedGrid">
+             <!-- 第一列 -->
+             <circle cx="130" cy="40" r="5" fill="#1e293b" />
+             <circle cx="150" cy="40" r="5" fill="#1e293b" />
+             <circle cx="170" cy="40" r="5" fill="#1e293b" />
+             <circle cx="190" cy="40" r="5" fill="#1e293b" />
+             <circle cx="210" cy="40" r="5" fill="#1e293b" />
+             <!-- 第二列 -->
+             <circle cx="130" cy="56" r="5" fill="#1e293b" />
+             <circle cx="150" cy="56" r="5" fill="#1e293b" />
+             <circle cx="170" cy="56" r="5" fill="#1e293b" />
+             <circle cx="190" cy="56" r="5" fill="#1e293b" />
+             <circle cx="210" cy="56" r="5" fill="#1e293b" />
+             <!-- 第三列 -->
+             <circle cx="130" cy="72" r="5" fill="#1e293b" />
+             <circle cx="150" cy="72" r="5" fill="#1e293b" />
+             <circle cx="170" cy="72" r="5" fill="#1e293b" />
+             <circle cx="190" cy="72" r="5" fill="#1e293b" />
+             <circle cx="210" cy="72" r="5" fill="#1e293b" />
+             <!-- 第四列 -->
+             <circle cx="130" cy="88" r="5" fill="#1e293b" />
+             <circle cx="150" cy="88" r="5" fill="#1e293b" />
+             <circle cx="170" cy="88" r="5" fill="#1e293b" />
+             <circle cx="190" cy="88" r="5" fill="#1e293b" />
+             <circle cx="210" cy="88" r="5" fill="#1e293b" />
+             <!-- 第五列 -->
+             <circle cx="130" cy="104" r="5" fill="#1e293b" />
+             <circle cx="150" cy="104" r="5" fill="#1e293b" />
+             <circle cx="170" cy="104" r="5" fill="#1e293b" />
+             <circle cx="190" cy="104" r="5" fill="#1e293b" />
+             <circle cx="210" cy="104" r="5" fill="#1e293b" />
+           </g>
 
-      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-        <div class="text-xs text-slate-400 mb-1">按 B 鍵確認的數字順序：</div>
-        <div id="confirmedList" class="font-mono text-lg font-black text-emerald-300 tracking-widest">尚無確認數字</div>
-      </div>
 
-      <div id="logContainer" class="bg-slate-950 border border-slate-800 rounded-xl p-3 h-40 overflow-y-auto space-y-1.5 font-mono text-xs text-slate-300">
-        <div class="text-slate-500">等待按鈕訊號中...</div>
-      </div>
-    </section>
+           <!-- 右側實體 B 按鈕 -->
+           <g id="svgBtnB" class="cursor-pointer" onclick="handleButtonEvent('B', '點擊板子圖示')">
+             <rect x="262" y="42" width="54" height="54" rx="12" fill="#0f172a" stroke="#fbbf24" stroke-width="2.5" />
+             <circle id="svgCircleB" cx="289" cy="69" r="16" fill="#d97706" />
+             <text x="289" y="114" text-anchor="middle" fill="#fcd34d" font-size="13" font-weight="900">按鈕 B (確認)</text>
+           </g>
+         </svg>
+       </div>
+     </div>
 
-  </div>
 
-  <script>
-    const SAVED_ID_KEY = "webbit_simple_test_id";
-    let currentNum = 0;
-    let confirmedHistory = [];
-    let isAPressed = false;
-    let isBPressed = false;
-    let comboHandled = false;
-    let pendingSingleTimer = null;
+     <!-- 目前數字與最後確認數字 -->
+     <div class="flex items-center justify-center gap-6">
+       <div class="bg-slate-950 border-2 border-amber-400 rounded-2xl w-32 h-36 flex flex-col items-center justify-center shadow-inner">
+         <span class="text-xs font-bold text-amber-300 mb-1">目前數字</span>
+         <span id="currentNumDisplay" class="text-6xl font-black font-mono text-white">0</span>
+       </div>
 
-    window.onload = function () {
-      const saved = localStorage.getItem(SAVED_ID_KEY);
-      if (saved) {
-        document.getElementById("deviceIdInput").value = saved;
-      }
-    };
 
-    function appendLog(msg, colorClass = "text-slate-300") {
-      const container = document.getElementById("logContainer");
-      if (container.firstElementChild && container.firstElementChild.textContent.includes("等待按鈕訊號中")) {
-        container.innerHTML = "";
-      }
-      const time = new Date().toLocaleTimeString();
-      const row = document.createElement("div");
-      row.className = colorClass;
-      row.textContent = `[${time}] ${msg}`;
-      container.prepend(row);
-    }
+       <div class="bg-slate-950 border-2 border-emerald-500/60 rounded-2xl w-32 h-36 flex flex-col items-center justify-center shadow-inner">
+         <span class="text-xs font-bold text-emerald-300 mb-1">最後確認數字</span>
+         <span id="confirmedNumDisplay" class="text-6xl font-black font-mono text-emerald-400">-</span>
+       </div>
+     </div>
 
-    function clearLogs() {
-      confirmedHistory = [];
-      currentNum = 0;
-      document.getElementById("currentNumDisplay").textContent = "0";
-      document.getElementById("confirmedNumDisplay").textContent = "-";
-      document.getElementById("confirmedList").textContent = "尚無確認數字";
-      document.getElementById("logContainer").innerHTML = `<div class="text-slate-500">紀錄已清除，等待按鈕訊號中...</div>`;
-    }
 
-    // 點亮 SVG 開發板圖示上的按鈕與 5x5 LED 燈
-    function lightUpBoardSvg(type) {
-      const circleA = document.getElementById("svgCircleA");
-      const circleB = document.getElementById("svgCircleB");
-      const leds = document.querySelectorAll("#svgLedGrid circle");
+     <!-- 三種按鍵狀態卡片 -->
+     <div class="grid grid-cols-3 gap-3 pt-2">
+       <div id="cardKeyA" class="bg-slate-950 border-2 border-slate-800 rounded-xl p-3 transition-all">
+         <div class="text-base sm:text-lg font-black text-sky-400">A 鍵</div>
+         <div id="stateKeyA" class="text-xs font-bold text-slate-400 mt-1">未觸發（+1）</div>
+       </div>
 
-      const ledColor = type === "A" ? "#38bdf8" : type === "B" ? "#fbbf24" : "#c084fc";
-      if ((type === "A" || type === "AB") && circleA) circleA.setAttribute("fill", "#7dd3fc");
-      if ((type === "B" || type === "AB") && circleB) circleB.setAttribute("fill", "#fde047");
-      leds.forEach((dot) => dot.setAttribute("fill", ledColor));
 
-      setTimeout(() => {
-        if (circleA) circleA.setAttribute("fill", "#0284c7");
-        if (circleB) circleB.setAttribute("fill", "#d97706");
-        leds.forEach((dot) => dot.setAttribute("fill", "#1e293b"));
-      }, 450);
-    }
+       <div id="cardKeyAB" class="bg-slate-950 border-2 border-slate-800 rounded-xl p-3 transition-all">
+         <div class="text-base sm:text-lg font-black text-purple-400">A + B 同時按</div>
+         <div id="stateKeyAB" class="text-xs font-bold text-slate-400 mt-1">未觸發（歸零）</div>
+       </div>
 
-    function flashKeyCard(type) {
-      lightUpBoardSvg(type);
 
-      const cardMap = { A: "cardKeyA", B: "cardKeyB", AB: "cardKeyAB" };
-      const stateMap = { A: "stateKeyA", B: "stateKeyB", AB: "stateKeyAB" };
-      const textMap = {
-        A: "✅ 剛剛按下 A 鍵 (+1)",
-        B: "✅ 剛剛按下 B 鍵 (確認)",
-        AB: "⚡ 剛剛 A+B 同時按下！"
-      };
-      const borderMap = {
-        A: "border-sky-400 bg-sky-950/60",
-        B: "border-amber-400 bg-amber-950/60",
-        AB: "border-purple-400 bg-purple-950/60"
-      };
+       <div id="cardKeyB" class="bg-slate-950 border-2 border-slate-800 rounded-xl p-3 transition-all">
+         <div class="text-base sm:text-lg font-black text-amber-400">B 鍵</div>
+         <div id="stateKeyB" class="text-xs font-bold text-slate-400 mt-1">未觸發（確認）</div>
+       </div>
+     </div>
 
-      const card = document.getElementById(cardMap[type]);
-      const stateEl = document.getElementById(stateMap[type]);
-      if (!card || !stateEl) return;
 
-      card.className = `border-2 rounded-xl p-3 transition-all key-active ${borderMap[type]}`;
-      stateEl.textContent = textMap[type];
-      stateEl.className = "text-xs font-extrabold text-white mt-1";
+     <!-- 網頁測試按鈕 -->
+     <div class="pt-2 border-t border-slate-800 flex flex-wrap justify-center gap-2">
+       <button type="button" onclick="handleButtonEvent('A', '網頁模擬')" class="px-4 py-2 rounded-xl bg-sky-600/30 hover:bg-sky-600/50 border border-sky-500/50 text-sky-200 text-xs font-bold">
+         模擬按 A (+1)
+       </button>
+       <button type="button" onclick="handleButtonEvent('B', '網頁模擬')" class="px-4 py-2 rounded-xl bg-amber-600/30 hover:bg-amber-600/50 border border-amber-500/50 text-amber-200 text-xs font-bold">
+         模擬按 B (確認)
+       </button>
+       <button type="button" onclick="handleButtonEvent('AB', '網頁模擬')" class="px-4 py-2 rounded-xl bg-purple-600/30 hover:bg-purple-600/50 border border-purple-500/50 text-purple-200 text-xs font-bold">
+         模擬 A+B 同時按 (歸零)
+       </button>
+     </div>
+   </section>
 
-      setTimeout(() => {
-        card.className = "bg-slate-950 border-2 border-slate-800 rounded-xl p-3 transition-all";
-        stateEl.textContent = type === "A" ? "待機中（+1）" : type === "B" ? "待機中（確認）" : "待機中（歸零）";
-        stateEl.className = "text-xs font-bold text-slate-400 mt-1";
-      }, 900);
-    }
 
-    function handleButtonEvent(action, source = "實體板子") {
-      const banner = document.getElementById("signalBanner");
-      banner.className = "bg-emerald-950/70 border border-emerald-500/70 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-extrabold text-emerald-300";
+   <!-- 3. 已確認數字紀錄與訊號日誌 -->
+   <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+     <div class="flex items-center justify-between">
+       <h2 class="text-sm font-extrabold text-slate-200">3️⃣ 已確認數字序列與硬體訊號紀錄</h2>
+       <button type="button" onclick="clearLogs()" class="text-xs text-slate-400 hover:text-white underline">清除紀錄</button>
+     </div>
 
-      if (action === "AB") {
-        currentNum = 0;
-        document.getElementById("currentNumDisplay").textContent = currentNum;
-        banner.textContent = `⚡ 已收到「A + B 同時按下」訊號（${source}）➔ 目前數字已歸零為 0！`;
-        appendLog(`⚡ 收到【A + B 同時按下】(${source}) ➔ 數字歸零`, "text-purple-300 font-bold");
-        flashKeyCard("AB");
-      } else if (action === "A") {
-        currentNum = (currentNum + 1) % 10;
-        document.getElementById("currentNumDisplay").textContent = currentNum;
-        banner.textContent = `✅ 已收到「實體 A 鍵」訊號（${source}）➔ 目前數字增加為 ${currentNum}`;
-        appendLog(`🔵 收到【A 鍵】(${source}) ➔ 數字 +1 變成 ${currentNum}`, "text-sky-300 font-bold");
-        flashKeyCard("A");
-      } else if (action === "B") {
-        confirmedHistory.push(currentNum);
-        document.getElementById("confirmedNumDisplay").textContent = currentNum;
-        document.getElementById("confirmedList").textContent = confirmedHistory.join(" - ");
-        banner.textContent = `✅ 已收到「實體 B 鍵」訊號（${source}）➔ 已確認數字「${currentNum}」！`;
-        appendLog(`🟡 收到【B 鍵】(${source}) ➔ 確認鎖定數字【${currentNum}】`, "text-amber-300 font-bold");
-        flashKeyCard("B");
-      }
-    }
 
-    function onPhysicalKeyState(key, isDown, source) {
-      if (key === "A") isAPressed = isDown;
-      if (key === "B") isBPressed = isDown;
+     <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+       <div class="text-xs text-slate-400 mb-1">按 B 鍵確認的數字順序：</div>
+       <div id="confirmedList" class="font-mono text-lg font-black text-emerald-300 tracking-widest">尚無確認數字</div>
+     </div>
 
-      if (!isDown) {
-        if (!isAPressed && !isBPressed) {
-          comboHandled = false;
-        }
-        return;
-      }
 
-      if (isAPressed && isBPressed) {
-        if (pendingSingleTimer) {
-          clearTimeout(pendingSingleTimer);
-          pendingSingleTimer = null;
-        }
-        if (!comboHandled) {
-          comboHandled = true;
-          handleButtonEvent("AB", source);
-        }
-        return;
-      }
+     <div id="logContainer" class="bg-slate-950 border border-slate-800 rounded-xl p-3 h-40 overflow-y-auto space-y-1.5 font-mono text-xs text-slate-300">
+       <div class="text-slate-500">等待按鈕訊號中...</div>
+     </div>
+   </section>
 
-      if (pendingSingleTimer) clearTimeout(pendingSingleTimer);
-      pendingSingleTimer = setTimeout(() => {
-        pendingSingleTimer = null;
-        if (!comboHandled) {
-          handleButtonEvent(key, source);
-        }
-      }, 120);
-    }
 
-    function connectBoard() {
-      const deviceId = document.getElementById("deviceIdInput").value.trim();
-      const badge = document.getElementById("connStatusBadge");
-      const banner = document.getElementById("signalBanner");
+ </div>
 
-      if (!deviceId) {
-        banner.textContent = "⚠️ 請先輸入 Webduino Bit 的 Device ID！";
-        return;
-      }
 
-      localStorage.setItem(SAVED_ID_KEY, deviceId);
-      badge.textContent = `🟡 連線中 (${deviceId})...`;
-      badge.className = "text-xs font-extrabold px-3 py-1 rounded-full bg-amber-500 text-slate-950 animate-pulse";
-      banner.textContent = `📡 正在透過 MQTT 連線至 ${deviceId}，請稍候...`;
-      appendLog(`開始連線至板子：${deviceId}...`, "text-slate-400");
+ <script>
+   const SAVED_ID_KEY = "webbit_simple_test_id";
+   let currentNum = 0;
+   let confirmedHistory = [];
+   let isAPressed = false;
+   let isBPressed = false;
+   let comboHandled = false;
+   let pendingSingleTimer = null;
 
-      if (typeof boardReady !== "function") {
-        badge.textContent = "🔴 SDK 尚未載入完成";
-        badge.className = "text-xs font-extrabold px-3 py-1 rounded-full bg-rose-600 text-white";
-        banner.textContent = "❌ Webduino SDK 載入失敗，請檢查網路連線後重新整理頁面。";
-        return;
-      }
 
-      boardReady({ board: "Bit", device: deviceId, transport: "mqtt" }, function (board) {
-        board.samplingInterval = 50;
-        badge.textContent = `🟢 已連線 (${deviceId})`;
-        badge.className = "text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-600 text-white shadow";
-        banner.className = "bg-emerald-950/70 border border-emerald-500/70 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-extrabold text-emerald-300";
-        banner.textContent = `🟢 板子 (${deviceId}) 已成功連線！現在請按下實體 A 鍵、B 鍵或同時按 A+B 測試。`;
-        appendLog(`🟢 板子 (${deviceId}) 連線成功！開始監聽 Pin 35 (A) 與 Pin 27 (B)`, "text-emerald-400 font-bold");
+   window.onload = function () {
+     const saved = localStorage.getItem(SAVED_ID_KEY);
+     if (saved) {
+       document.getElementById("deviceIdInput").value = saved;
+     }
+   };
 
-        try {
-          if (typeof getMatrix === "function") {
-            const matrix = getMatrix(board, 4, 25);
-            matrix.setColor("#00ff66");
-            setTimeout(() => matrix.off(), 600);
-          }
-        } catch (e) {}
 
-        try {
-          if (typeof getPullupButton === "function") {
-            const btnA = getPullupButton(board, 35);
-            const btnB = getPullupButton(board, 27);
+   function appendLog(msg, colorClass = "text-slate-300") {
+     const container = document.getElementById("logContainer");
+     if (container.firstElementChild && container.firstElementChild.textContent.includes("等待按鈕訊號中")) {
+       container.innerHTML = "";
+     }
+     const time = new Date().toLocaleTimeString();
+     const row = document.createElement("div");
+     row.className = colorClass;
+     row.textContent = `[${time}] ${msg}`;
+     container.prepend(row);
+   }
 
-            btnA.on("pressed", () => onPhysicalKeyState("A", true, "Pin 35"));
-            btnA.on("released", () => onPhysicalKeyState("A", false, "Pin 35"));
 
-            btnB.on("pressed", () => onPhysicalKeyState("B", true, "Pin 27"));
-            btnB.on("released", () => onPhysicalKeyState("B", false, "Pin 27"));
-          }
-        } catch (e) {
-          appendLog(`⚠️ BitButton 綁定訊息：${e.message || e}`, "text-amber-400");
-        }
+   function clearLogs() {
+     confirmedHistory = [];
+     currentNum = 0;
+     document.getElementById("currentNumDisplay").textContent = "0";
+     document.getElementById("confirmedNumDisplay").textContent = "-";
+     document.getElementById("confirmedList").textContent = "尚無確認數字";
+     document.getElementById("logContainer").innerHTML = `<div class="text-slate-500">紀錄已清除，等待按鈕訊號中...</div>`;
+   }
 
-        try {
-          const pinA = board.getDigitalPin(35);
-          const pinB = board.getDigitalPin(27);
-          let lastValA = null;
-          let lastValB = null;
 
-          pinA.setMode(webduino.Pin.IN);
-          pinA.read((val) => {
-            const v = Number(val);
-            if (lastValA !== null && lastValA !== v) {
-              onPhysicalKeyState("A", v === 0, "DigitalPin 35");
-            }
-            lastValA = v;
-          });
+   // 點亮 SVG 開發板圖示上的按鈕與 5x5 LED 燈
+   function lightUpBoardSvg(type) {
+     const circleA = document.getElementById("svgCircleA");
+     const circleB = document.getElementById("svgCircleB");
+     const leds = document.querySelectorAll("#svgLedGrid circle");
 
-          pinB.setMode(webduino.Pin.IN);
-          pinB.read((val) => {
-            const v = Number(val);
-            if (lastValB !== null && lastValB !== v) {
-              onPhysicalKeyState("B", v === 0, "DigitalPin 27");
-            }
-            lastValB = v;
-          });
-        } catch (e) {}
-      });
-    }
-  </script>
+
+     const ledColor = type === "A" ? "#38bdf8" : type === "B" ? "#fbbf24" : "#c084fc";
+     if ((type === "A" || type === "AB") && circleA) circleA.setAttribute("fill", "#7dd3fc");
+     if ((type === "B" || type === "AB") && circleB) circleB.setAttribute("fill", "#fde047");
+     leds.forEach((dot) => dot.setAttribute("fill", ledColor));
+
+
+     setTimeout(() => {
+       if (circleA) circleA.setAttribute("fill", "#0284c7");
+       if (circleB) circleB.setAttribute("fill", "#d97706");
+       leds.forEach((dot) => dot.setAttribute("fill", "#1e293b"));
+     }, 450);
+   }
+
+
+   function flashKeyCard(type) {
+     lightUpBoardSvg(type);
+
+
+     const cardMap = { A: "cardKeyA", B: "cardKeyB", AB: "cardKeyAB" };
+     const stateMap = { A: "stateKeyA", B: "stateKeyB", AB: "stateKeyAB" };
+     const textMap = {
+       A: "✅ 剛剛按下 A 鍵 (+1)",
+       B: "✅ 剛剛按下 B 鍵 (確認)",
+       AB: "⚡ 剛剛 A+B 同時按下！"
+     };
+     const borderMap = {
+       A: "border-sky-400 bg-sky-950/60",
+       B: "border-amber-400 bg-amber-950/60",
+       AB: "border-purple-400 bg-purple-950/60"
+     };
+
+
+     const card = document.getElementById(cardMap[type]);
+     const stateEl = document.getElementById(stateMap[type]);
+     if (!card || !stateEl) return;
+
+
+     card.className = `border-2 rounded-xl p-3 transition-all key-active ${borderMap[type]}`;
+     stateEl.textContent = textMap[type];
+     stateEl.className = "text-xs font-extrabold text-white mt-1";
+
+
+     setTimeout(() => {
+       card.className = "bg-slate-950 border-2 border-slate-800 rounded-xl p-3 transition-all";
+       stateEl.textContent = type === "A" ? "待機中（+1）" : type === "B" ? "待機中（確認）" : "待機中（歸零）";
+       stateEl.className = "text-xs font-bold text-slate-400 mt-1";
+     }, 900);
+   }
+
+
+   function handleButtonEvent(action, source = "實體板子") {
+     const banner = document.getElementById("signalBanner");
+     banner.className = "bg-emerald-950/70 border border-emerald-500/70 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-extrabold text-emerald-300";
+
+
+     if (action === "AB") {
+       currentNum = 0;
+       document.getElementById("currentNumDisplay").textContent = currentNum;
+       banner.textContent = `⚡ 已收到「A + B 同時按下」訊號（${source}）➔ 目前數字已歸零為 0！`;
+       appendLog(`⚡ 收到【A + B 同時按下】(${source}) ➔ 數字歸零`, "text-purple-300 font-bold");
+       flashKeyCard("AB");
+     } else if (action === "A") {
+       currentNum = (currentNum + 1) % 10;
+       document.getElementById("currentNumDisplay").textContent = currentNum;
+       banner.textContent = `✅ 已收到「實體 A 鍵」訊號（${source}）➔ 目前數字增加為 ${currentNum}`;
+       appendLog(`🔵 收到【A 鍵】(${source}) ➔ 數字 +1 變成 ${currentNum}`, "text-sky-300 font-bold");
+       flashKeyCard("A");
+     } else if (action === "B") {
+       confirmedHistory.push(currentNum);
+       document.getElementById("confirmedNumDisplay").textContent = currentNum;
+       document.getElementById("confirmedList").textContent = confirmedHistory.join(" - ");
+       banner.textContent = `✅ 已收到「實體 B 鍵」訊號（${source}）➔ 已確認數字「${currentNum}」！`;
+       appendLog(`🟡 收到【B 鍵】(${source}) ➔ 確認鎖定數字【${currentNum}】`, "text-amber-300 font-bold");
+       flashKeyCard("B");
+     }
+   }
+
+
+   function onPhysicalKeyState(key, isDown, source) {
+     if (key === "A") isAPressed = isDown;
+     if (key === "B") isBPressed = isDown;
+
+
+     if (!isDown) {
+       if (!isAPressed && !isBPressed) {
+         comboHandled = false;
+       }
+       return;
+     }
+
+
+     if (isAPressed && isBPressed) {
+       if (pendingSingleTimer) {
+         clearTimeout(pendingSingleTimer);
+         pendingSingleTimer = null;
+       }
+       if (!comboHandled) {
+         comboHandled = true;
+         handleButtonEvent("AB", source);
+       }
+       return;
+     }
+
+
+     if (pendingSingleTimer) clearTimeout(pendingSingleTimer);
+     pendingSingleTimer = setTimeout(() => {
+       pendingSingleTimer = null;
+       if (!comboHandled) {
+         handleButtonEvent(key, source);
+       }
+     }, 120);
+   }
+
+
+   function connectBoard() {
+     const deviceId = document.getElementById("deviceIdInput").value.trim();
+     const badge = document.getElementById("connStatusBadge");
+     const banner = document.getElementById("signalBanner");
+
+
+     if (!deviceId) {
+       banner.textContent = "⚠️ 請先輸入 Webduino Bit 的 Device ID！";
+       return;
+     }
+
+
+     localStorage.setItem(SAVED_ID_KEY, deviceId);
+     badge.textContent = `🟡 連線中 (${deviceId})...`;
+     badge.className = "text-xs font-extrabold px-3 py-1 rounded-full bg-amber-500 text-slate-950 animate-pulse";
+     banner.textContent = `📡 正在透過 MQTT 連線至 ${deviceId}，請稍候...`;
+     appendLog(`開始連線至板子：${deviceId}...`, "text-slate-400");
+
+
+     if (typeof boardReady !== "function") {
+       badge.textContent = "🔴 SDK 尚未載入完成";
+       badge.className = "text-xs font-extrabold px-3 py-1 rounded-full bg-rose-600 text-white";
+       banner.textContent = "❌ Webduino SDK 載入失敗，請檢查網路連線後重新整理頁面。";
+       return;
+     }
+
+
+     boardReady({ board: "Bit", device: deviceId, transport: "mqtt" }, function (board) {
+       board.samplingInterval = 50;
+       badge.textContent = `🟢 已連線 (${deviceId})`;
+       badge.className = "text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-600 text-white shadow";
+       banner.className = "bg-emerald-950/70 border border-emerald-500/70 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-extrabold text-emerald-300";
+       banner.textContent = `🟢 板子 (${deviceId}) 已成功連線！現在請按下實體 A 鍵、B 鍵或同時按 A+B 測試。`;
+       appendLog(`🟢 板子 (${deviceId}) 連線成功！開始監聽 Pin 35 (A) 與 Pin 27 (B)`, "text-emerald-400 font-bold");
+
+
+       try {
+         if (typeof getMatrix === "function") {
+           const matrix = getMatrix(board, 4, 25);
+           matrix.setColor("#00ff66");
+           setTimeout(() => matrix.off(), 600);
+         }
+       } catch (e) {}
+
+
+       try {
+         if (typeof getPullupButton === "function") {
+           const btnA = getPullupButton(board, 35);
+           const btnB = getPullupButton(board, 27);
+
+
+           btnA.on("pressed", () => onPhysicalKeyState("A", true, "Pin 35"));
+           btnA.on("released", () => onPhysicalKeyState("A", false, "Pin 35"));
+
+
+           btnB.on("pressed", () => onPhysicalKeyState("B", true, "Pin 27"));
+           btnB.on("released", () => onPhysicalKeyState("B", false, "Pin 27"));
+         }
+       } catch (e) {
+         appendLog(`⚠️ BitButton 綁定訊息：${e.message || e}`, "text-amber-400");
+       }
+
+
+       try {
+         const pinA = board.getDigitalPin(35);
+         const pinB = board.getDigitalPin(27);
+         let lastValA = null;
+         let lastValB = null;
+
+
+         pinA.setMode(webduino.Pin.IN);
+         pinA.read((val) => {
+           const v = Number(val);
+           if (lastValA !== null && lastValA !== v) {
+             onPhysicalKeyState("A", v === 0, "DigitalPin 35");
+           }
+           lastValA = v;
+         });
+
+
+         pinB.setMode(webduino.Pin.IN);
+         pinB.read((val) => {
+           const v = Number(val);
+           if (lastValB !== null && lastValB !== v) {
+             onPhysicalKeyState("B", v === 0, "DigitalPin 27");
+           }
+           lastValB = v;
+         });
+       } catch (e) {}
+     });
+   }
+ </script>
 </body>
 </html>
+
